@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test - Acorn Tracker</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; }
+    .error { color: red; }
+    .success { color: green; }
+  </style>
+</head>
+<body>
+  <h1>Acorn Tracker - Debug Test</h1>
+  
+  <div class="test-section">
+    <h2>1. DOM Elements Test</h2>
+    <div id="dom-test">Testing DOM elements...</div>
+  </div>
+  
+  <div class="test-section">
+    <h2>2. JavaScript Module Test</h2>
+    <div id="module-test">Testing modules...</div>
+  </div>
+  
+  <div class="test-section">
+    <h2>3. Storage Test</h2>
+    <div id="storage-test">Testing storage...</div>
+  </div>
+  
+  <div class="test-section">
+    <h2>4. Console Logs</h2>
+    <div id="console-logs">Check browser console for detailed logs...</div>
+  </div>
+
+  <script type="module">
+    console.log('Test script starting...');
+    
+    // Test 1: DOM Elements
+    const domTest = document.getElementById('dom-test');
+    if (domTest) {
+      domTest.innerHTML = '<span class="success">✓ DOM elements working</span>';
+    } else {
+      domTest.innerHTML = '<span class="error">✗ DOM elements failed</span>';
+    }
+    
+    // Test 2: Module Loading
+    try {
+      const moduleTest = document.getElementById('module-test');
+      
+      // Try to import modules
+      const { getHabits } = await import('./js/storage.js');
+      const { getActiveHabits } = await import('./js/habits.js');
+      const { getToday } = await import('./js/stats.js');
+      
+      moduleTest.innerHTML = '<span class="success">✓ Modules loaded successfully</span>';
+      console.log('All modules loaded successfully');
+      
+      // Test 3: Storage
+      try {
+        const storageTest = document.getElementById('storage-test');
+        const habits = getHabits();
+        const activeHabits = getActiveHabits();
+        const today = getToday();
+        
+        storageTest.innerHTML = `
+          <span class="success">✓ Storage working</span><br>
+          Habits: ${habits.length}<br>
+          Active habits: ${activeHabits.length}<br>
+          Today: ${today}
+        `;
+        console.log('Storage test passed:', { habits, activeHabits, today });
+        
+      } catch (storageError) {
+        document.getElementById('storage-test').innerHTML = 
+          `<span class="error">✗ Storage failed: ${storageError.message}</span>`;
+        console.error('Storage test failed:', storageError);
+      }
+      
+    } catch (moduleError) {
+      document.getElementById('module-test').innerHTML = 
+        `<span class="error">✗ Module loading failed: ${moduleError.message}</span>`;
+      console.error('Module loading failed:', moduleError);
+    }
+    
+    console.log('Test script completed');
+  </script>
+</body>
+</html>

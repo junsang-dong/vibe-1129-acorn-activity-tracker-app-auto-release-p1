@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="습관을 추적하고 일일 진행 상황을 명확하고 직관적으로 확인하세요">
+  <meta name="theme-color" content="#6366f1">
+  <title>Acorn Activity Tracker</title>
+  
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+  
+  <!-- Preconnect for performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+</head>
+<body>
+  <!-- Main App Container -->
+  <div id="app" class="app">
+    
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <h1 class="logo">
+          <svg class="logo-icon" width="32" height="32" viewBox="0 0 32 32">
+            <use href="assets/icons.svg#acorn"></use>
+          </svg>
+          Acorn Tracker
+        </h1>
+        
+        <div class="header-actions">
+          <button class="btn-icon" id="theme-toggle" aria-label="테마 전환" title="다크모드 전환">
+            <svg width="20" height="20">
+              <use href="assets/icons.svg#moon"></use>
+            </svg>
+          </button>
+          
+          <button class="btn-icon" id="menu-toggle" aria-label="메뉴 열기" title="메뉴">
+            <svg width="20" height="20">
+              <use href="assets/icons.svg#menu"></use>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Summary Stats -->
+    <section class="summary" id="summary">
+      <div class="summary-card">
+        <div class="summary-label">오늘 완료</div>
+        <div class="summary-value" id="today-completed">0</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">총 습관</div>
+        <div class="summary-value" id="total-habits">0</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">최고 스트릭</div>
+        <div class="summary-value" id="best-streak">0</div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <!-- Empty State -->
+      <div class="empty-state" id="empty-state">
+        <svg width="80" height="80" class="empty-icon">
+          <use href="assets/icons.svg#acorn"></use>
+        </svg>
+        <h2>습관을 추가하여 시작하세요</h2>
+        <p>새로운 습관을 만들고 일일 진행 상황을 추적하세요</p>
+        <button class="btn-primary" id="add-habit-empty">
+          <svg width="20" height="20">
+            <use href="assets/icons.svg#plus"></use>
+          </svg>
+          첫 습관 추가하기
+        </button>
+      </div>
+
+      <!-- Habits List -->
+      <div class="habits-container" id="habits-container">
+        <!-- Habit cards will be dynamically inserted here -->
+      </div>
+
+    </main>
+
+    <!-- Floating Action Button -->
+    <button class="fab" id="fab-add-habit" aria-label="습관 추가">
+      <svg width="24" height="24">
+        <use href="assets/icons.svg#plus"></use>
+      </svg>
+    </button>
+
+  </div>
+
+  <!-- Side Menu -->
+  <aside class="side-menu" id="side-menu">
+    <div class="side-menu-overlay" id="menu-overlay"></div>
+    <nav class="side-menu-content">
+      <div class="side-menu-header">
+        <h2>메뉴</h2>
+        <button class="btn-icon" id="menu-close" aria-label="메뉴 닫기">
+          <svg width="20" height="20">
+            <use href="assets/icons.svg#close"></use>
+          </svg>
+        </button>
+      </div>
+      
+      <ul class="menu-list">
+        <li>
+          <button class="menu-item" id="menu-archived">
+            <svg width="20" height="20">
+              <use href="assets/icons.svg#archive"></use>
+            </svg>
+            보관된 습관
+          </button>
+        </li>
+        <li>
+          <button class="menu-item" id="menu-export">
+            <svg width="20" height="20">
+              <use href="assets/icons.svg#download"></use>
+            </svg>
+            데이터 내보내기
+          </button>
+        </li>
+        <li>
+          <button class="menu-item" id="menu-import">
+            <svg width="20" height="20">
+              <use href="assets/icons.svg#upload"></use>
+            </svg>
+            데이터 가져오기
+          </button>
+        </li>
+        <li>
+          <button class="menu-item" id="menu-settings">
+            <svg width="20" height="20">
+              <use href="assets/icons.svg#settings"></use>
+            </svg>
+            설정
+          </button>
+        </li>
+      </ul>
+      
+      <div class="menu-footer">
+        <p class="version">v1.0.0</p>
+        <p class="credits">Made with ❤️ and ☕️</p>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Modal: Add/Edit Habit -->
+  <div class="modal" id="habit-modal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="habit-modal-title">습관 추가</h2>
+        <button class="btn-icon" id="habit-modal-close" aria-label="닫기">
+          <svg width="20" height="20">
+            <use href="assets/icons.svg#close"></use>
+          </svg>
+        </button>
+      </div>
+      
+      <form class="modal-body" id="habit-form">
+        <div class="form-group">
+          <label for="habit-name">습관 이름 *</label>
+          <input type="text" id="habit-name" name="name" required maxlength="50" placeholder="예: 운동하기">
+        </div>
+        
+        <div class="form-group">
+          <label for="habit-description">설명</label>
+          <textarea id="habit-description" name="description" maxlength="200" rows="3" placeholder="이 습관에 대한 설명을 입력하세요"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>아이콘</label>
+          <div class="icon-picker" id="icon-picker">
+            <!-- Icons will be populated by JS -->
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>색상</label>
+          <div class="color-picker" id="color-picker">
+            <!-- Colors will be populated by JS -->
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="habit-frequency">목표 빈도</label>
+          <div class="frequency-controls">
+            <select id="habit-frequency-type" name="frequencyType">
+              <option value="daily">매일</option>
+              <option value="weekly">주간</option>
+            </select>
+            <input type="number" id="habit-frequency-count" name="frequencyCount" min="1" max="7" value="7" class="frequency-count">
+            <span class="frequency-label">회</span>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>리마인더</label>
+          <div id="reminders-container">
+            <!-- Reminders will be added here -->
+          </div>
+          <button type="button" class="btn-secondary btn-small" id="add-reminder">
+            <svg width="16" height="16">
+              <use href="assets/icons.svg#plus"></use>
+            </svg>
+            리마인더 추가
+          </button>
+        </div>
+      </form>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="habit-modal-cancel">취소</button>
+        <button type="submit" form="habit-form" class="btn-primary" id="habit-modal-save">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Habit Detail -->
+  <div class="modal modal-large" id="habit-detail-modal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="habit-detail-header">
+          <div class="habit-icon-large" id="detail-icon"></div>
+          <div>
+            <h2 id="detail-name">습관 이름</h2>
+            <p id="detail-description" class="habit-description"></p>
+          </div>
+        </div>
+        <button class="btn-icon" id="habit-detail-close" aria-label="닫기">
+          <svg width="20" height="20">
+            <use href="assets/icons.svg#close"></use>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab active" data-tab="grid">그리드</button>
+          <button class="tab" data-tab="calendar">캘린더</button>
+          <button class="tab" data-tab="stats">통계</button>
+        </div>
+        
+        <!-- Tab Content: Grid -->
+        <div class="tab-content active" id="tab-grid">
+          <div class="streak-info">
+            <div class="streak-badge">
+              <svg width="24" height="24">
+                <use href="assets/icons.svg#fire"></use>
+              </svg>
+              <span id="current-streak">0</span>일 연속
+            </div>
+            <div class="completion-rate">
+              이번 주: <strong id="week-rate">0%</strong>
+            </div>
+          </div>
+          <div class="habit-grid" id="habit-grid">
+            <!-- Grid tiles will be generated by JS -->
+          </div>
+        </div>
+        
+        <!-- Tab Content: Calendar -->
+        <div class="tab-content" id="tab-calendar">
+          <div class="calendar-controls">
+            <button class="btn-icon" id="calendar-prev">
+              <svg width="20" height="20">
+                <use href="assets/icons.svg#chevron-left"></use>
+              </svg>
+            </button>
+            <h3 id="calendar-month">2025년 10월</h3>
+            <button class="btn-icon" id="calendar-next">
+              <svg width="20" height="20">
+                <use href="assets/icons.svg#chevron-right"></use>
+              </svg>
+            </button>
+          </div>
+          <div class="calendar" id="calendar">
+            <!-- Calendar will be generated by JS -->
+          </div>
+        </div>
+        
+        <!-- Tab Content: Stats -->
+        <div class="tab-content" id="tab-stats">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">총 완료</div>
+              <div class="stat-value" id="stat-total">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">현재 스트릭</div>
+              <div class="stat-value" id="stat-current-streak">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">최고 스트릭</div>
+              <div class="stat-value" id="stat-best-streak">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">완료율</div>
+              <div class="stat-value" id="stat-completion-rate">0%</div>
+            </div>
+          </div>
+          
+          <div class="achievement-badges">
+            <h4>업적</h4>
+            <div class="badges" id="badges">
+              <!-- Badges will be generated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn-danger" id="habit-delete">삭제</button>
+        <button type="button" class="btn-secondary" id="habit-archive">보관</button>
+        <button type="button" class="btn-primary" id="habit-edit">편집</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
+
